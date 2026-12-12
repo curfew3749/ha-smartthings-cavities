@@ -1,6 +1,9 @@
 {
   "domain": "smartthings_cavities",
   "name": "SmartThings Extra Cavities",
+  "categories": [
+    "appliances_cleaning.cooking"
+  ],
   "codeowners": [
     "@curfew3749"
   ],
