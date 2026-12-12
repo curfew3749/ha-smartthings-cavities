@@ -1,0 +1,51 @@
+# Dashboard tile for a Samsung wall oven with a Flex Duo divider.
+# Requires the custom:button-card frontend card (HACS).
+# Replace the entity IDs with yours (Settings → Devices → your cavity devices).
+#
+# Shows:  "Ready · door closed"            divider out, idle
+#         "Ready · Flex · door closed"     divider in, idle
+#         "Upper cooking till 6:45 PM · Lower cooking"
+# Turns red while either section is cooking.
+
+type: custom:button-card
+name: Wall Oven
+icon: mdi:stove
+entity: sensor.wall_oven_machine_state
+show_state: true
+tap_action:
+  action: more-info
+state_display: |
+  [[[
+  const div = states['binary_sensor.wall_oven_divider'];
+  const flex = div && div.state === 'on';
+  const d = states['binary_sensor.wall_oven_door'];
+  const secs = flex
+    ? [['Upper', 'sensor.wall_oven_machine_state', 'sensor.wall_oven_completion_time'],
+       ['Lower', 'sensor.wall_oven_flex_lower_machine_state', 'sensor.wall_oven_flex_lower_completion_time']]
+    : [['', 'sensor.wall_oven_machine_state', 'sensor.wall_oven_completion_time']];
+  const parts = [];
+  for (const [label, m, c] of secs) {
+    const s = states[m] ? states[m].state : 'unknown';
+    if (s === 'running' || s === 'paused') {
+      let x = (label ? label + ' ' : '') + (s === 'running' ? 'cooking' : 'paused');
+      const ct = states[c];
+      if (s === 'running' && ct) {
+        const t = new Date(ct.state);
+        if (t > new Date()) x += ' till ' + t.toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'});
+      }
+      parts.push(x);
+    }
+  }
+  let out = parts.length
+    ? parts.join(' · ')
+    : 'Ready' + (flex ? ' · Flex' : '') + (d ? (d.state === 'on' ? ' · door open' : ' · door closed') : '');
+  return out.charAt(0).toUpperCase() + out.slice(1);
+  ]]]
+state:
+  - operator: template
+    value: >
+      [[[ return ['sensor.wall_oven_machine_state', 'sensor.wall_oven_flex_lower_machine_state']
+          .some(e => states[e] && states[e].state === 'running'); ]]]
+    styles:
+      card:
+        - background-color: var(--red-color)

@@ -1,0 +1,18 @@
+{
+  "domain": "smartthings_cavities",
+  "name": "SmartThings Extra Cavities",
+  "codeowners": [
+    "@curfew3749"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "smartthings"
+  ],
+  "documentation": "https://github.com/curfew3749/ha-smartthings-cavities",
+  "integration_type": "service",
+  "iot_class": "cloud_push",
+  "issue_tracker": "https://github.com/curfew3749/ha-smartthings-cavities/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "0.1.0"
+}

@@ -1,0 +1,14 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "SmartThings Extra Cavities",
+        "description": "Adds entities for the extra cavities of multi-cavity SmartThings appliances (for example the second oven of a dual oven), which the built-in SmartThings integration skips. It uses your existing SmartThings connection."
+      }
+    },
+    "abort": {
+      "no_smartthings": "Set up the SmartThings integration first.",
+      "single_instance_allowed": "Already configured."
+    }
+  }
+}
