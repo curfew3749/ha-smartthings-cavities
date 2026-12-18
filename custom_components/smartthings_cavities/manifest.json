@@ -1,6 +1,9 @@
 {
   "domain": "smartthings_cavities",
   "name": "SmartThings Extra Cavities",
+  "after_dependencies": [
+    "smartthings"
+  ],
   "categories": [
     "appliances_cleaning.cooking"
   ],
@@ -9,13 +12,18 @@
   ],
   "config_flow": true,
   "dependencies": [
-    "smartthings"
+    "application_credentials"
   ],
   "documentation": "https://github.com/curfew3749/ha-smartthings-cavities",
-  "integration_type": "service",
+  "integration_type": "hub",
   "iot_class": "cloud_push",
   "issue_tracker": "https://github.com/curfew3749/ha-smartthings-cavities/issues",
-  "requirements": [],
+  "loggers": [
+    "pysmartthings"
+  ],
+  "requirements": [
+    "pysmartthings>=4.1.0"
+  ],
   "single_config_entry": true,
-  "version": "0.1.0"
+  "version": "0.2.0"
 }

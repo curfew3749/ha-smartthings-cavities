@@ -32,26 +32,29 @@ def component_label(component: str) -> str:
     return component.replace("-", " ").replace("_", " ").title()
 
 
-def iter_matches(hass, sources, descriptions):
-    """Yield (client, device, parent_id, component, description) per extra component."""
+def iter_matches(hass, data, descriptions):
+    """Yield (client, device, parent, component, description) per extra component.
+
+    parent is the identifier of the matching device that the built-in SmartThings
+    integration created, if it exists, so ours can show "Connected via" it.
+    """
     registry = dr.async_get(hass)
-    for src in sources:
-        for device in src.devices.values():
-            parent = registry.async_get_device_by_identifier(
-                (SMARTTHINGS_DOMAIN, device.device.device_id), src.entry_id
-            )
-            for component, caps in device.status.items():
-                if component == MAIN:
-                    continue
-                disabled = _disabled(caps)
-                for desc in descriptions:
-                    if (
-                        component not in desc.skip_components
-                        and desc.capability in caps
-                        and desc.capability not in disabled
-                        and desc.attribute in caps[desc.capability]
-                    ):
-                        yield src.client, device, parent and parent.id, component, desc
+    for device in data.devices.values():
+        parent = (SMARTTHINGS_DOMAIN, device.device.device_id)
+        if registry.async_get_device(identifiers={parent}) is None:
+            parent = None
+        for component, caps in device.status.items():
+            if component == MAIN:
+                continue
+            disabled = _disabled(caps)
+            for desc in descriptions:
+                if (
+                    component not in desc.skip_components
+                    and desc.capability in caps
+                    and desc.capability not in disabled
+                    and desc.attribute in caps[desc.capability]
+                ):
+                    yield data.client, device, parent, component, desc
 
 
 def _disabled(caps: dict) -> set[str]:
@@ -73,7 +76,7 @@ class CavityEntity(Entity):
         self,
         client,
         device,
-        parent_id: str | None,
+        parent: tuple[str, str] | None,
         component: str,
         description: CavityDescription,
     ) -> None:
@@ -95,8 +98,8 @@ class CavityEntity(Entity):
             identifiers={(DOMAIN, f"{self._device_id}_{component}")},
             name=f"{device.device.label} {component_label(component)}",
         )
-        if parent_id:
-            self._attr_device_info["via_device_id"] = parent_id
+        if parent:
+            self._attr_device_info["via_device"] = parent
         self._attr_available = device.online
 
     async def async_added_to_hass(self) -> None:

@@ -1,14 +1,53 @@
 {
   "config": {
     "step": {
-      "user": {
-        "title": "SmartThings Extra Cavities",
-        "description": "Adds entities for the extra cavities of multi-cavity SmartThings appliances (for example the second oven of a dual oven), which the built-in SmartThings integration skips. It uses your existing SmartThings connection."
+      "pick_implementation": {
+        "title": "Pick authentication method"
+      },
+      "pat": {
+        "title": "Connect to SmartThings",
+        "description": "This integration uses its own read-only SmartThings connection, separate from the built-in SmartThings integration. SmartThings requires an active Developer Plan for it: [manage your plan]({manage_plans_url}).\n\nCreate a personal access token at [{token_url}]({token_url}) with the Apps scopes selected and paste it below. It's used once, to create an OAuth app named \"Home Assistant Extra Cavities\" in your SmartThings account, and isn't stored.",
+        "data": {
+          "pat_token": "Personal access token"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Sign in to SmartThings again",
+        "description": "SmartThings Extra Cavities now uses its own SmartThings connection, or its sign-in has expired. Sign in to SmartThings to continue."
       }
     },
+    "error": {
+      "invalid_pat": "The personal access token is invalid or has expired.",
+      "entitlement_required": "Your SmartThings account doesn't have an active Developer Plan, or the token lacks the Apps scopes.",
+      "quota_exceeded": "Your SmartThings API quota is used up.",
+      "cannot_connect": "Couldn't connect to SmartThings."
+    },
     "abort": {
-      "no_smartthings": "Set up the SmartThings integration first.",
-      "single_instance_allowed": "Already configured."
+      "already_configured": "Already configured.",
+      "single_instance_allowed": "Already configured.",
+      "reauth_successful": "Signed in again.",
+      "missing_scopes": "SmartThings didn't grant all the permissions this integration needs.",
+      "quota_exceeded": "Your SmartThings API quota is used up. [Manage your plan]({manage_plans_url}).",
+      "entitlement_required": "Your SmartThings account doesn't have an active Developer Plan.",
+      "cannot_connect": "Couldn't connect to SmartThings.",
+      "no_locations": "Your SmartThings account has no locations.",
+      "wrong_account": "Sign in with the same SmartThings account and location as before.",
+      "oauth_error": "Received invalid token data.",
+      "oauth_failed": "Error while obtaining the access token.",
+      "oauth_timeout": "Timeout resolving the OAuth token.",
+      "oauth_unauthorized": "OAuth authorization error while obtaining the access token.",
+      "missing_credentials": "The integration requires application credentials.",
+      "missing_configuration": "The integration isn't configured.",
+      "authorize_url_timeout": "Timeout generating the authorize URL.",
+      "no_url_available": "No URL available.",
+      "user_rejected_authorize": "Account linking rejected.",
+      "oauth_implementation_unavailable": "The authentication method isn't available."
+    },
+    "create_entry": {
+      "default": "Connected to SmartThings."
     }
+  },
+  "application_credentials": {
+    "description": "Normally the setup creates these for you from a personal access token. To use your own SmartThings OAuth app instead, give it the redirect URI https://my.home-assistant.io/redirect/oauth and the scopes r:devices:*, r:locations:* and sse."
   }
 }

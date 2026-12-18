@@ -4,9 +4,10 @@ A small Home Assistant custom integration that adds the **extra cavities of mult
 SmartThings appliances**, such as the second oven or Flex Duo sections of a Samsung oven,
 which the built-in SmartThings integration doesn't create entities for.
 
-It uses your existing **built-in SmartThings integration**. It doesn't need its own login,
-token or polling, because it reads from the same live SmartThings event stream, so door and
-state changes arrive as fast as they do for the main cavity.
+It has its own **read-only SmartThings connection** (OAuth plus a live event stream), so
+door and state changes arrive as fast as they do in the built-in integration, without
+polling. It works alongside the built-in SmartThings integration, and links its devices to
+the appliances that one created.
 
 ## The problem
 
@@ -54,11 +55,34 @@ repository's URL, category *Integration*.
 **Manual:** copy `custom_components/smartthings_cavities` into your
 `config/custom_components/` folder and restart.
 
-Then go to **Settings → Devices & services → Add integration → SmartThings Extra Cavities**.
-There's nothing to configure. The built-in SmartThings integration must already be set up.
+Requires Home Assistant 2026.12 or newer.
 
-Requires Home Assistant 2026.8 or newer, with the built-in SmartThings integration, which
-uses SmartThings OAuth.
+## Connect to SmartThings
+
+Since December 15, 2026, SmartThings only allows API access from accounts with a
+**SmartThings Developer Plan**, which the built-in integration needs too. This integration
+uses one more of the plan's app installs and a small share of its monthly API calls: a few
+calls per appliance when Home Assistant starts, then the event stream.
+
+1. Create a [personal access token](https://account.smartthings.com/tokens) with the
+   **Apps** scopes selected. It's only valid for 24 hours, and you only need it once.
+2. Go to **Settings → Devices & services → Add integration → SmartThings Extra Cavities**
+   and paste the token. The integration uses it once to create an OAuth app called
+   *Home Assistant Extra Cavities* in your SmartThings account, and doesn't store it.
+3. Sign in to SmartThings and allow access. The app only asks for read access to devices
+   and locations, plus the event stream (`r:devices:*`, `r:locations:*`, `sse`).
+
+If you'd rather create the OAuth app yourself, add it under
+**Settings → Devices & services → ⋮ → Application credentials** before step 2, with the
+redirect URI `https://my.home-assistant.io/redirect/oauth` and the scopes above.
+
+If your account has several SmartThings locations, the integration uses the first one.
+
+### Upgrading from 0.1.x
+
+0.1.x borrowed the built-in integration's connection. After updating, Home Assistant
+shows a **Reauthentication required** notice for SmartThings Extra Cavities. Open it and
+follow the steps above. Your entities and devices are kept.
 
 ## Working out which cavity is which
 
@@ -80,13 +104,11 @@ Lower cooking"), and turns red while either section is running.
 
 ## How it works
 
-On setup it takes the client and device list from the loaded SmartThings config entry and
-subscribes to capability events for the extra components through the same client.
-If SmartThings reloads, this integration reloads with it, retrying until SmartThings is back.
-
-Because it depends on the built-in integration's internal data
-(`entry.runtime_data.client` / `.devices`), a future Home Assistant release could break
-it. If that happens, please open an issue.
+On setup it signs in with its own OAuth token, lists the devices in your SmartThings
+location, fetches the status of those that have components besides `main`, and opens its
+own SmartThings event subscription for live updates. It shares nothing with the built-in
+SmartThings integration; it only looks up that integration's appliance devices in Home
+Assistant's device registry, to link its own devices to them.
 
 ## Development
 
@@ -95,9 +117,10 @@ pip install -r requirements_test.txt
 PYTHONPATH=. pytest tests
 ```
 
-The test simulates a Samsung oven with `main`, `cavity-02` and `cavity-03`, checks the
-entities and device links, sends a door-open push event, and checks the reload when
-SmartThings unloads.
+The tests simulate a Samsung oven with `main`, `cavity-02` and `cavity-03`, check the
+entities and device links, send a door-open push event and check the subscription is
+cleaned up on unload. They also run the setup flow, from personal access token to OAuth
+sign-in, and check that 0.1.x entries ask you to sign in.
 
 ## Disclaimer
 
