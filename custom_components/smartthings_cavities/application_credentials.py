@@ -30,6 +30,11 @@ async def async_get_auth_implementation(
     )
 
 
+async def async_get_description_placeholders(hass: HomeAssistant) -> dict[str, str]:
+    """Return description placeholders for the credentials dialog."""
+    return {"redirect_url": "https://my.home-assistant.io/redirect/oauth"}
+
+
 class SmartThingsOAuth2Implementation(AuthImplementation):
     """SmartThings wants the client credentials as HTTP basic auth."""
 

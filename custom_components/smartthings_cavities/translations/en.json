@@ -48,6 +48,6 @@
     }
   },
   "application_credentials": {
-    "description": "Normally the setup creates these for you from a personal access token. To use your own SmartThings OAuth app instead, give it the redirect URI https://my.home-assistant.io/redirect/oauth and the scopes r:devices:*, r:locations:* and sse."
+    "description": "Normally the setup creates these for you from a personal access token. To use your own SmartThings OAuth app instead, give it the redirect URI {redirect_url} and the scopes r:devices:*, r:locations:* and sse."
   }
 }
