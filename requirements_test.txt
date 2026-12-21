@@ -1,2 +1,4 @@
 pytest-homeassistant-custom-component
 pysmartthings>=4.1.0
+# The Home Assistant test fixture patches habluetooth.util.recover_adapter.
+habluetooth<10
